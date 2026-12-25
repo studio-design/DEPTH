@@ -68,9 +68,10 @@ python -m depth.data.download --repo StudioDesign/NEST-Bench --convert
 
 Run these commands in the GPU environment, or use `uv run` on the host
 and mount the resulting `datasets/` directory at `/app/datasets` in the
-containers. Add `--files test.jsonl` for evaluation only. Each download
-fetches the requested splits and `prompts/system_prompt.masked.txt` from
-one dataset commit. Use `--revision` to select that commit explicitly.
+containers. Add `--files test.jsonl` for evaluation only. Downloading either
+split also fetches `prompts/system_prompt.masked.txt`, `LICENSE.md` and
+`THIRD_PARTY_NOTICES.md` from the same dataset commit. Use `--revision`
+to select that commit explicitly.
 Use a fresh directory or download both splits when switching revisions.
 A partial download stops if it would replace a different prompt used by the
 other split. For automatic downloads, set `HF_DATASET_REVISION` to the same

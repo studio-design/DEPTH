@@ -181,6 +181,7 @@ class TestMetricsUseOutputAsGold:
 
 class TestDownloadCli:
     PROMPT = "prompts/system_prompt.masked.txt"
+    DOCUMENTS = {"LICENSE.md": "agreement", "THIRD_PARTY_NOTICES.md": "notices"}
 
     @staticmethod
     def _download(files):
@@ -233,7 +234,7 @@ class TestDownloadCli:
             revision="main",
             convert=convert,
         )
-        files = {name: pair, self.PROMPT: "two shots"}
+        files = {name: pair, self.PROMPT: "two shots", **self.DOCUMENTS}
         with (
             patch("depth.data.download.HfApi") as hub,
             patch(
@@ -253,11 +254,40 @@ class TestDownloadCli:
         ] == [
             (name, "a" * 40),
             (self.PROMPT, "a" * 40),
+            ("LICENSE.md", "a" * 40),
+            ("THIRD_PARTY_NOTICES.md", "a" * 40),
         ]
+        for doc, contents in self.DOCUMENTS.items():
+            assert (tmp_path / doc).read_text() == contents
         assert (tmp_path / self.PROMPT).read_text() == "two shots"
         rows = (tmp_path / name).read_text().splitlines()
         assert len(rows) == count
         assert ("messages" in json.loads(rows[0])) == convert
+
+    @pytest.mark.parametrize(
+        "repo,selected",
+        [
+            ("StudioDesign/NEST-Bench", ["test.jsonl", PROMPT, *DOCUMENTS]),
+            ("StudioDesign/NEST-Bench", ["README.md"]),
+            ("other/dataset", ["test.jsonl"]),
+        ],
+    )
+    def test_no_duplicate_or_unrelated_downloads(self, tmp_path, repo, selected):
+        pair = json.dumps({"input": "x", "output": "{}"}) + "\n"
+        files = {
+            "test.jsonl": pair * 1251,
+            self.PROMPT: "two shots",
+            **self.DOCUMENTS,
+            "README.md": "card",
+        }
+        with (
+            patch("depth.data.download.HfApi"),
+            patch(
+                "depth.data.download.hf_hub_download", side_effect=self._download(files)
+            ) as fetch,
+        ):
+            download_from_hf(repo, tmp_path, files=selected)
+        assert [c.kwargs["filename"] for c in fetch.call_args_list] == selected
 
     def test_release_download_pins_prompt_and_splits(self, tmp_path):
         pair = json.dumps({"input": "x", "output": "{}"}) + "\n"
@@ -265,6 +295,7 @@ class TestDownloadCli:
             "train.jsonl": pair * 5006,
             "test.jsonl": pair * 1251,
             self.PROMPT: "two shots\n",
+            **self.DOCUMENTS,
         }
         repo = "StudioDesign/NEST-Bench"
         commit = "b" * 40
@@ -282,7 +313,9 @@ class TestDownloadCli:
             repo, repo_type="dataset", revision=commit
         )
         assert paths == [tmp_path / name for name in files]
-        assert [c.kwargs["revision"] for c in fetch.call_args_list] == [commit] * 3
+        assert [c.kwargs["revision"] for c in fetch.call_args_list] == [commit] * len(
+            files
+        )
         assert (tmp_path / self.PROMPT).read_text() == "two shots\n"
 
     def test_partial_update_keeps_other_split_with_its_prompt(self, tmp_path):
@@ -290,7 +323,7 @@ class TestDownloadCli:
         prompt = tmp_path / self.PROMPT
         prompt.parent.mkdir()
         prompt.write_text("existing prompt")
-        files = {"test.jsonl": "new test", self.PROMPT: "new prompt"}
+        files = {"test.jsonl": "new test", self.PROMPT: "new prompt", **self.DOCUMENTS}
         with (
             patch("depth.data.download.HfApi"),
             patch(

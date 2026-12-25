@@ -39,6 +39,7 @@ from depth.prompt import MASKED_PROMPT_PATH, build_prompt
 
 logger = logging.getLogger(__name__)
 NEST_BENCH_COUNTS = {"train.jsonl": 5006, "test.jsonl": 1251}
+NEST_BENCH_DOCUMENTS = (Path("LICENSE.md"), Path("THIRD_PARTY_NOTICES.md"))
 
 
 def _check_solution(row: dict, gold: str, path: Path, index: int) -> None:
@@ -182,8 +183,8 @@ def download_from_hf(
 ) -> list[Path]:
     """Download dataset files from the HuggingFace Hub.
 
-    NEST-Bench splits include the masked prompt from the same commit, even
-    when selecting a single split with --files.
+    NEST-Bench splits include the masked prompt, agreement and third-party
+    notices from the same commit, even when selecting a single split.
 
     Args:
         repo_id: HuggingFace repository ID (e.g. "your-org/your-dataset")
@@ -230,6 +231,8 @@ def download_from_hf(
             )
     if counts and splits and MASKED_PROMPT_PATH not in names:
         names.append(MASKED_PROMPT_PATH)
+    if not full_download and any(split.name in counts for split in splits):
+        names.extend(doc for doc in NEST_BENCH_DOCUMENTS if doc not in names)
     if convert and not splits:
         raise ValueError(
             "No train.jsonl, test.jsonl or val.jsonl downloaded for conversion"
@@ -307,7 +310,7 @@ def parse_args() -> argparse.Namespace:
         "--files",
         nargs="+",
         default=None,
-        help="Files to download (default: all). NEST-Bench splits include the masked prompt.",
+        help="Files to download (default: all). NEST-Bench splits include the masked prompt, agreement and third-party notices.",
     )
     parser.add_argument(
         "--convert",
