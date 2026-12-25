@@ -1,0 +1,95 @@
+# Camera-ready means, rounded to three decimals. All systems use the same
+# original HTML for F1_in and F1_out, including ReaderLM-v2.
+common_parse_counts:
+  "SFT and reward variants": 961
+  "SFT, reward variants and APIs": 711
+  "All systems": 364
+systems:
+  gpt55:
+    pr: 0.923
+    sv: 0.906
+    tsf: 0.394
+    kvf: 0.296
+    f1_in: 0.309
+    f1_out: 0.247
+  claude-opus47:
+    pr: 0.956
+    sv: 0.944
+    tsf: 0.675
+    kvf: 0.534
+    f1_in: 0.595
+    f1_out: 0.325
+  readerlm-v2:
+    pr: 0.998
+    sv: 0.987
+    tsf: 0.217
+    kvf: 0.111
+    f1_in: 0.096
+    f1_out: 0.143
+  base-qwen35-4b:
+    pr: 0.957
+    sv: 0.845
+    tsf: 0.235
+    kvf: 0.120
+    f1_in: 0.106
+    f1_out: 0.164
+  depth-4b:
+    pr: 0.981
+    sv: 0.973
+    tsf: 0.785
+    kvf: 0.682
+    f1_in: 0.739
+    f1_out: 0.511
+  sft-only:
+    pr: 0.859
+    sv: 0.851
+    tsf: 0.660
+    kvf: 0.569
+  grpo-only:
+    pr: 0.982
+    tsf: 0.244
+    kvf: 0.125
+  r-path:
+    pr: 0.939
+    tsf: 0.751
+    kvf: 0.648
+  r-format:
+    pr: 0.950
+    tsf: 0.760
+    kvf: 0.657
+  r-format-path:
+    pr: 0.958
+    tsf: 0.767
+    kvf: 0.661
+  r-format-kv:
+    pr: 0.979
+    tsf: 0.777
+    kvf: 0.671
+  r-format-path-kv:
+    pr: 0.972
+    tsf: 0.772
+    kvf: 0.668
+  r-path-kv:
+    pr: 0.984
+    tsf: 0.786
+    kvf: 0.681
+  depth-2b:
+    pr: 0.640
+    sv: 0.621
+    tsf: 0.484
+    kvf: 0.408
+  depth-2b-xgr:
+    pr: 0.902
+    sv: 0.902
+    tsf: 0.686
+    kvf: 0.585
+  depth-4b-xgr:
+    pr: 0.982
+    sv: 0.982
+    tsf: 0.785
+    kvf: 0.681
+  sft-only-xgr:
+    pr: 0.784
+    sv: 0.784
+    tsf: 0.619
+    kvf: 0.537

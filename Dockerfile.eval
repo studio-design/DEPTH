@@ -1,0 +1,61 @@
+# Run scripts/setup_eval.sh inside the GPU container before evaluation.
+# SGLang avoids the Transformers version conflict between Qwen3.5 and vLLM 0.13.0.
+
+FROM modelscope-registry.us-west-1.cr.aliyuncs.com/modelscope-repo/modelscope:ubuntu22.04-cuda12.8.1-py311-torch2.9.0-vllm0.13.0-modelscope1.33.0-swift3.12.3
+
+WORKDIR /app
+
+RUN pip config set global.index-url https://pypi.org/simple && \
+    pip config set global.trusted-host pypi.org
+
+# Older pip versions may misread wheel metadata and fall back to source builds.
+RUN pip install --no-cache-dir --upgrade pip
+
+# Building SGLang requires Rust and protoc.
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
+ENV PATH="/root/.cargo/bin:${PATH}"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    protobuf-compiler \
+    && rm -rf /var/lib/apt/lists/*
+
+# GRPO checkpoints can reference src/depth/reward/plugin.py during inference.
+COPY pyproject.toml .
+COPY src/ src/
+COPY scripts/ scripts/
+COPY configs/ configs/
+
+RUN pip install --no-cache-dir -e .
+
+RUN pip install --no-cache-dir --upgrade \
+    "ms-swift[rlhf] @ git+https://github.com/modelscope/ms-swift.git@v4.0.3"
+
+# This SGLang revision supports Qwen3.5 with PyTorch 2.9.1 and CUDA 12.8.
+RUN pip install --no-cache-dir \
+    "sglang[all] @ git+https://github.com/sgl-project/sglang.git@b441317aa4#subdirectory=python"
+
+# Versions used to evaluate DEPTH-4B on the masked test split.
+RUN pip install --no-cache-dir --upgrade \
+    "transformers==5.3.0" \
+    "huggingface-hub==1.17.0" \
+    "peft==0.18.1" \
+    "qwen-vl-utils==0.0.14" \
+    "xgrammar==0.1.32"
+
+RUN pip install --no-cache-dir \
+    "fsspec==2025.3.0" \
+    "pydantic==2.11.10"
+
+ENV CUDA_HOME=/usr/local/cuda
+
+ENV ARTIFACT_DIR=/opt/artifact
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+ENV USE_HF=1
+ENV HF_HOME=/root/.cache/huggingface
+ENV QWENVL_BBOX_FORMAT=legacy
+
+RUN mkdir -p /mnt/workspace /app/datasets /app/eval_results /opt/artifact
+
+CMD ["sleep", "infinity"]

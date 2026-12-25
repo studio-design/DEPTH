@@ -1,0 +1,35 @@
+# GRPO image for both the rollout server and trainer.
+# Build: docker build --platform linux/amd64 -f Dockerfile.grpo -t depth-grpo:latest .
+
+FROM modelscope-registry.us-west-1.cr.aliyuncs.com/modelscope-repo/modelscope:ubuntu22.04-cuda12.8.1-py311-torch2.10.0-vllm0.17.1-modelscope1.34.0-swift4.0.3
+
+WORKDIR /app
+
+RUN pip config set global.index-url https://pypi.org/simple && \
+    pip config set global.trusted-host pypi.org
+
+COPY pyproject.toml .
+COPY src/ src/
+COPY scripts/ scripts/
+COPY configs/ configs/
+
+RUN pip install --no-cache-dir -e .
+
+# Work around incorrect linear attention gradients on Hopper with Triton >= 3.4 (FLA #640).
+RUN pip install --no-cache-dir tilelang
+
+ENV ARTIFACT_DIR=/opt/artifact
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+ENV TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC=1800
+ENV NCCL_TIMEOUT=1800
+ENV USE_HF=1
+ENV HF_HOME=/root/.cache/huggingface
+ENV SKIP_MULTIMODAL_MTP_VALIDATION=1
+# scripts/setup_grpo.sh installs Transformers 5.2.x for Qwen3.5.
+ENV VLLM_NO_TRANSFORMERS_VERSION_CHECK=1
+
+RUN mkdir -p /mnt/workspace /app/datasets /app/outputs /opt/artifact
+
+CMD ["sleep", "infinity"]

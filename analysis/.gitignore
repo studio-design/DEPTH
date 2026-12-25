@@ -1,0 +1,6 @@
+# Generated artifacts — reproducible from eval_results/ via
+# significance/scores.py + significance/bootstrap.py.
+scores/
+tables/
+out/
+__pycache__/

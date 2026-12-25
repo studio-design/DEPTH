@@ -1,0 +1,17 @@
+# XGrammar modes: schema, json, none.
+#   ./scripts/eval_xgrammar.sh schema configs/eval/xgrammar_qwen3_5_4b.yaml
+#   ./scripts/eval_xgrammar.sh none   configs/eval/xgrammar_qwen3_5_4b.yaml
+
+model: Qwen/Qwen3.5-4B
+adapter: ""                              # LoRA adapter (empty = base model)
+torch_dtype: bfloat16
+
+dataset: datasets/test.jsonl
+schema_path: configs/eval/schema.json   # used only in 'schema' mode
+
+max_new_tokens: 81920
+max_input_tokens: 32768
+temperature: 0.0
+top_p: 1.0
+top_k: 1
+seed: 42

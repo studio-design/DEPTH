@@ -1,0 +1,2 @@
+# Tests import analysis tools available only in the repository.
+prune tests

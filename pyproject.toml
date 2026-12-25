@@ -1,0 +1,60 @@
+[project]
+name = "depth"
+version = "0.2.0"
+description = "DEPTH: a two-stage (LoRA SFT + GRPO) post-training recipe for deeply nested HTML-to-JSON extraction and imputation, built on ms-swift"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "CC-BY-NC-4.0"}
+authors = [
+    {name = "Yu Yamada", email = "y.yamada@studio.design"},
+    {name = "Yuki Morota", email = "moro@studio.design"},
+]
+
+dependencies = [
+    "pyyaml>=6.0",
+    "wandb>=0.15.0",
+    "huggingface_hub>=0.20.0",
+    "tqdm>=4.65.0",
+]
+
+[project.optional-dependencies]
+viz = ["matplotlib>=3.5"]
+
+# Host-side tests and statistical analysis. GPU dependencies live in the Dockerfiles.
+[dependency-groups]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-mock>=3.11.0",
+    "ruff>=0.1.0",
+    "ty>=0.0.43",
+    "jsonschema>=4.0.0",
+    "matplotlib>=3.5",
+    "numpy>=1.24",
+    "torch>=2.0",
+    "transformers>=4.40",
+    "xgrammar>=0.1",
+    "peft>=0.10",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# Tests import analysis/significance directly as `significance`.
+[tool.pytest.ini_options]
+pythonpath = ["analysis"]
+
+[tool.ty.environment]
+python-version = "3.11"
+extra-paths = ["analysis"]
+
+[tool.ty.src]
+include = ["src", "tests", "analysis/significance"]
+
+[tool.ty.terminal]
+output-format = "concise"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"

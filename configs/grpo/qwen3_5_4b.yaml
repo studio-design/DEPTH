@@ -1,0 +1,78 @@
+# Reward R = w1*R_format + w2*R_path + w3*R_kv, weights from REWARD_W1/W2/W3.
+# DEPTH uses R_kv alone (0, 0, 1). See Appendix A for reward ablations.
+# On eight H100s, use GPUs 0-3 for rollout and 4-7 for training.
+#   CUDA_VISIBLE_DEVICES=0,1,2,3 ./scripts/start_grpo_rollout.sh Qwen/Qwen3.5-4B --tensor-parallel-size 4 --max-model-len 40960
+#   ADAPTER_PATH=outputs/sft-qwen3_5_4b/v0/checkpoint-XXX CUDA_VISIBLE_DEVICES=4,5,6,7 NPROC_PER_NODE=4 \
+#     ./scripts/train.sh configs/grpo/qwen3_5_4b.yaml
+
+rlhf_type: grpo
+
+model: Qwen/Qwen3.5-4B
+model_type: qwen3_5
+torch_dtype: bfloat16
+tuner_type: lora
+
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.0
+
+deepspeed: zero2
+attn_impl: flash_attn
+gradient_checkpointing: true
+ddp_backend: nccl
+
+# Each row carries its reference in solution for the trainer-side reward.
+dataset: datasets/train.jsonl
+external_plugins: src/depth/reward/plugin.py
+reward_funcs: json_kv_f1
+
+use_vllm: true
+vllm_mode: server
+vllm_server_pass_dataset: false
+vllm_server_host: 127.0.0.1
+vllm_server_port: 8000
+vllm_server_timeout: 300
+vllm_enable_lora: true
+vllm_max_lora_rank: 16
+
+max_length: 40960
+use_logits_to_keep: true
+max_completion_length: 12288
+
+# Learning rate, beta and gradient clipping were tuned to limit late-stage KL divergence.
+max_steps: 200
+learning_rate: 6e-6
+warmup_ratio: 0.08
+weight_decay: 0.0
+max_grad_norm: 0.3
+lr_scheduler_type: cosine_with_min_lr
+lr_scheduler_kwargs:
+  min_lr_rate: 0.05
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+optim: adamw_torch_fused
+
+beta: 0.06
+num_generations: 8
+temperature: 1.0
+top_k: 50
+top_p: 1.0
+steps_per_generation: 1
+
+offload_model: false
+offload_optimizer: false
+
+eval_strategy: 'no'
+save_strategy: steps
+save_steps: 20
+save_total_limit: 10
+save_only_model: true
+logging_steps: 5
+
+load_from_cache_file: true
+log_completions: false
+report_to: wandb
+
+seed: 42
+output_dir: outputs/rlhf-qwen3_5_4b

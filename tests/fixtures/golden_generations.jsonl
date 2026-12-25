@@ -1,0 +1,10 @@
+{"messages": [{"role": "user", "content": "<h1>Welcome</h1><a>Buy now</a>"}], "response": "{\"title\": \"Welcome\", \"cta\": \"Buy now\", \"note\": \"internal\"}", "labels": "{\"title\": \"Welcome\", \"cta\": \"Buy now\", \"note\": \"internal\"}"}
+{"messages": [{"role": "user", "content": "<h2>Pricing</h2><span>$10</span>"}], "response": "{\"heading\": \"Pricing\", \"price\": \"$10\", \"plan\": \"basic\"}", "labels": "{\"heading\": \"Pricing\", \"price\": \"$10\", \"plan\": \"pro\"}"}
+{"messages": [{"role": "user", "content": "<p>Broken</p>"}], "response": "{not valid json", "labels": "{\"x\": \"Broken\"}"}
+{"messages": [{"role": "user", "content": "<div><div><div><span>deep</span></div></div></div>"}], "response": "{\"a\": {\"b\": {\"c\": {\"d\": \"deep\"}}}}", "labels": "{\"a\": {\"b\": {\"c\": {\"d\": \"deep\"}}}}"}
+{"messages": [{"role": "user", "content": "<p>Hello</p>"}], "response": "{\"msg\": \"Hello\", \"extra\": \"world\", \"more\": \"stuff\"}", "labels": "{\"msg\": \"Hello\"}"}
+{"messages": [{"role": "user", "content": "<ul><li>One</li><li>Two</li></ul>"}], "response": "{\"items\": [\"One\", \"Two\"]}", "labels": "{\"items\": [\"One\", \"Two\", \"Three\"]}"}
+{"messages": [{"role": "user", "content": "<title>Page</title>"}], "response": "<think>reasoning here</think>\n```json\n{\"name\": \"Page\"}\n```", "labels": "{\"name\": \"Page\"}"}
+{"messages": [{"role": "user", "content": "<div></div>"}], "response": "{\"flag\": true, \"count\": 42}", "labels": "{\"flag\": true, \"count\": 42}"}
+{"messages": [{"role": "user", "content": "<p>Empty</p>"}], "response": "", "labels": "{\"y\": \"Empty\"}"}
+{"messages": [{"role": "user", "content": "<p>Skip</p>"}], "response": "{\"z\": \"Skip\"}", "labels": "{invalid gold json"}

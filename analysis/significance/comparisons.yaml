@@ -1,0 +1,81 @@
+# Comparison matrix for the paired bootstrap significance test.
+# a = proposed side, b = comparison target. delta = mean_a - mean_b.
+n_expected: 1251
+bootstrap: {B: 10000, seed: 42}
+# SHA-256 of the newline-joined case IDs in the original test-set order.
+reference_order_sha256: cb6a0dbffcf9072f6c02dfffbd8471098e7d7e276247c13943af15ecb470f6e5
+generations_per_section:
+  depth-4b: 1
+  base-qwen35-4b: 1
+  sft-only: 1
+  grpo-only: 1
+  r-format: 1
+  r-path: 1
+  r-format-path: 1
+  r-format-kv: 1
+  r-path-kv: 1
+  r-format-path-kv: 1
+  depth-2b: 1
+  depth-2b-xgr: 1
+  depth-4b-xgr: 1
+  gpt55: 5
+  claude-opus47: 5
+  readerlm-v2: 1
+  sft-only-xgr: 1
+
+report_description: >-
+  KVF counts leaf pairs. F1_in and F1_out use the original HTML for every
+  system, including ReaderLM-v2. Its model input contained preprocessed HTML
+  and an older schema. The main comparisons use the data before masking.
+  We evaluated the unchanged DEPTH-4B checkpoint separately on masked data.
+  Schema validity is descriptive.
+
+# Descriptive checks use the same section pairs as the tests below.
+kvf_breakdown:
+  model: depth-4b
+  baselines: [sft-only, claude-opus47, gpt55]
+  common_parse:
+    "SFT and reward variants": [sft-only, depth-4b, r-path, r-format, r-format-path,
+                                r-format-kv, r-format-path-kv, r-path-kv]
+    "SFT, reward variants and APIs": [sft-only, depth-4b, r-path, r-format,
+                                       r-format-path, r-format-kv, r-format-path-kv,
+                                       r-path-kv, claude-opus47, gpt55]
+    "All systems": all
+
+families:
+  table1:
+    title: Main model comparisons
+    metrics: [pr, tsf, kvf, f1_in, f1_out]
+    pairs:
+      - {a: depth-4b, b: claude-opus47}
+      - {a: depth-4b, b: gpt55}
+      - {a: depth-4b, b: readerlm-v2}
+      - {a: depth-4b, b: base-qwen35-4b}
+
+  ablation:
+    title: Training stages
+    metrics: [pr, tsf, kvf]
+    pairs:
+      - {a: depth-4b, b: sft-only}
+      - {a: depth-4b, b: grpo-only}
+      - {a: sft-only, b: base-qwen35-4b}
+      - {a: grpo-only, b: base-qwen35-4b}
+
+  lattice:
+    title: Reward comparisons
+    metrics: [pr, tsf, kvf]
+    pairs: all_pairs   # all 21 pairs over the 7 configs, expanded automatically
+    systems: [depth-4b, r-path-kv, r-format-kv, r-format-path-kv,
+              r-format-path, r-format, r-path]
+    highlights:
+      - {a: depth-4b, b: r-format-path,
+         note: "Leaf reward vs format and structure rewards"}
+
+  deployment:
+    title: Deployment settings
+    metrics: [pr, tsf, kvf]
+    pairs:
+      - {a: depth-4b-xgr, b: depth-4b}
+      - {a: depth-2b-xgr, b: depth-2b}
+      - {a: depth-4b,     b: depth-2b}
+      - {a: depth-4b-xgr, b: sft-only-xgr}

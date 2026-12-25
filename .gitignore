@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.venv/
+build/
+dist/
+
+# Test / lint caches
+.coverage
+.pytest_cache/
+.ruff_cache/
+
+# Model weights & training outputs
+outputs/
+checkpoints/
+*.safetensors
+*.bin
+*.pth
+
+# Logs
+*.log
+wandb/
+
+# Environment
+.env
+!.env.example
+
+# Gated dataset and inference prompt
+datasets/
+NEST-Bench/
+merged/
+system_prompt.masked.txt
+
+# Evaluation outputs
+eval_results/
+eval_results_xgrammar/
+runs/
+*.metrics.json
+
+# OS / editor / tooling
+.DS_Store
+.history/
+.claude/
+CLAUDE.md
+
+# Local scripts
+tmp_scripts/

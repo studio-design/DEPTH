@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/site_data.schema.json",
+  "title": "SiteDOM SiteData",
+  "description": "Root output schema for the HTML-to-SiteDOM conversion task; pages / symbols hold a recursive DomNode tree. To actually enforce structure, key names and the content.type enum under XGrammar constrained decoding, the structural objects (root / Page / Symbol / DomNode / DomLink / DomContent / BreakPoint / Color) set additionalProperties:false and declare their properties in alphabetical order (matching the dataset's sorted-key serialization so valid output is never rejected). Value details such as style / attrs stay unconstrained via each value object's additionalProperties:true.",
+  "type": "object",
+  "required": [
+    "pages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "breakPoints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BreakPoint"
+      }
+    },
+    "classes": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "colors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Color"
+      }
+    },
+    "fonts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "info": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Page"
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "styleVars": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Symbol"
+      }
+    }
+  },
+  "$defs": {
+    "BreakPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxWidth": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Color": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Page": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "canvasHeight": {
+          "type": "number"
+        },
+        "cmsRequest": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "defs": {
+          "type": "array"
+        },
+        "head": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "heightExtension": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "isCookieModal": {
+          "type": "boolean"
+        },
+        "isPrivate": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "position": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "query": {
+          "type": "array"
+        },
+        "responsive": {
+          "type": "boolean"
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "statusBar": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "view": {
+          "$ref": "#/$defs/DomNode"
+        }
+      }
+    },
+    "Symbol": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "defaultSize": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "view": {
+          "$ref": "#/$defs/DomNode"
+        }
+      }
+    },
+    "DomNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "carouselVersion": {
+          "type": "string"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DomNode"
+          }
+        },
+        "classes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "content": {
+          "$ref": "#/$defs/DomContent"
+        },
+        "defs": {
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "link": {
+          "$ref": "#/$defs/DomLink"
+        },
+        "name": {
+          "type": "string"
+        },
+        "on": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "pablo": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "refId": {
+          "type": "string"
+        },
+        "renderIf": {},
+        "repeat": {
+          "type": "number"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "before",
+            "after"
+          ]
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "style": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "tagName": {
+          "type": "string"
+        },
+        "transition": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "type": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "webComponents": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "DomLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "newTab": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "DomContent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "alt": {
+          "type": "string"
+        },
+        "data": {
+          "type": "string"
+        },
+        "fill": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "formSuccessPageId": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string"
+        },
+        "lottie": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array"
+        },
+        "pseudoClass": {
+          "type": "string"
+        },
+        "src": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "",
+            "text",
+            "img",
+            "image",
+            "box",
+            "icon",
+            "icon-fa",
+            "icon-symbol",
+            "icon-solid",
+            "icon-brands",
+            "iframe",
+            "sandbox",
+            "input",
+            "textarea",
+            "select",
+            "button",
+            "form",
+            "video",
+            "lottie",
+            "section",
+            "check",
+            "radio",
+            "inputPassword",
+            "inputSearch",
+            "inputFile",
+            "checkbox",
+            "file",
+            "richText"
+          ]
+        },
+        "video": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "weight": {
+          "type": [
+            "number",
+            "string"
+          ]
+        }
+      }
+    }
+  }
+}

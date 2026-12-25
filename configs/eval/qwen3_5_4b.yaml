@@ -1,0 +1,23 @@
+# Default configuration for scripts/eval.sh.
+#   ./scripts/eval.sh <adapter_path> configs/eval/qwen3_5_4b.yaml
+#   ./scripts/eval.sh configs/eval/qwen3_5_4b.yaml eval-base-4b   # base model
+
+model: Qwen/Qwen3.5-4B
+
+val_dataset: datasets/test.jsonl
+
+infer_backend: sglang
+sglang_context_length: 131072
+sglang_mem_fraction_static: 0.9
+
+max_length: 32768
+truncation_strategy: left  # SGLang async inference does not support 'delete'.
+
+max_new_tokens: 81920  # Includes reasoning and the JSON output.
+temperature: 0.0
+top_p: 1.0
+top_k: 1
+repetition_penalty: 1.0
+
+num_beams: 1
+seed: 42
